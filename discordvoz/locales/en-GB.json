@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "codigo": "en-GB",
+    "nombre": "English (United Kingdom)",
+    "respaldo": "en-US",
+    "voces": [
+      "en-"
+    ],
+    "voces_primero": [
+      "en-GB",
+      "en-IE"
+    ],
+    "autor": "Claude (Anthropic)"
+  },
+  "⚠ Fish Audio falló: {msg}": "⚠ Fish Audio failed: {msg}"
+}

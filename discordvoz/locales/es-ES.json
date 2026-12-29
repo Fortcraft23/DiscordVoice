@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "codigo": "es-ES",
+    "nombre": "Español (España)",
+    "respaldo": "es-419",
+    "voces": [
+      "es-"
+    ],
+    "voces_primero": [
+      "es-ES"
+    ],
+    "autor": "Claude (Anthropic)"
+  },
+  "Siempre encima": "Siempre visible"
+}

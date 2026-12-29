@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "codigo": "es-419",
+    "nombre": "Español (Latinoamérica)",
+    "voces": [
+      "es-"
+    ],
+    "voces_primero": [
+      "es-MX",
+      "es-AR",
+      "es-CO",
+      "es-PE",
+      "es-CL",
+      "es-US"
+    ],
+    "autor": "Claude (Anthropic)"
+  }
+}

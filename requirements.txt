@@ -1,0 +1,5 @@
+# Piezas que necesita DiscordVoz (se instalan con pip; no se incluyen en este repositorio)
+uiautomation
+edge-tts
+pygame-ce
+keyboard    # opcional: solo para los atajos de teclado globales
