@@ -38,9 +38,9 @@ DEFAULTS = {
     "regex_titulo_ventana": "Discord",   # ventanas a vigilar: la app de Discord y/o el navegador con Discord
     "canales": [],                       # vacío = todos; si no, solo se leen los canales que contengan estos textos
     "fish_api_key": "",                  # o define la variable de entorno FISH_API_KEY
-    "fish_modelo": "s3-pro-free",        # gratis: s3-pro-free · de pago: s3-pro (otros: s2.1-pro-free, s2.1-pro, s2-pro)
+    "fish_modelo": "s2.1-pro-free",      # gratis: s2.1-pro-free, s3-pro-free · de pago: s3-pro, s2.1-pro, s2-pro
     "fish_url": "https://api.fish.audio/v1/tts",
-    "fish_timeout": 8,                   # segundos de espera por Fish antes de usar una voz de Edge
+    "fish_timeout": 15,                  # espera por Fish al leer antes de usar Edge (menor que segundos_caducidad)
     "usuarios": {
         "ejemplo_nombre_en_minusculas": {
             "voz": "es-AR-TomasNeural",   # o "fish:ID_DEL_MODELO" (Fish Audio) o "xtts:C:/voces/goku.wav"

@@ -47,14 +47,17 @@ def fish_sintetizar(texto, reference_id, velocidad, cfg):
     if not clave:
         raise RuntimeError(tr("falta la clave de Fish Audio (variable FISH_API_KEY o 'fish_api_key' en el JSON)"))
     fish_presupuesto(cfg, len(texto))
-    g = ganancia(cfg)
-    db_extra = round(20 * math.log10(g), 1) if g > 1 else 0  # >100 %: subir el volumen de la voz (en dB)
-    cuerpo = json.dumps({
+    modelo = str(cfg.get("fish_modelo") or "").strip()
+    payload = {
         "text": texto,
         "reference_id": reference_id,
         "format": "mp3",
-        "prosody": {"speed": factor_velocidad(velocidad), "volume": db_extra},
-    }).encode("utf-8")
+    }
+    if modelo not in ("s3-pro-free", "s2.1-pro-free"):  # los gratuitos solo aceptan velocidad y volumen por defecto
+        g = ganancia(cfg)
+        db_extra = round(20 * math.log10(g), 1) if g > 1 else 0  # >100 %: subir el volumen de la voz (en dB)
+        payload["prosody"] = {"speed": factor_velocidad(velocidad), "volume": db_extra}
+    cuerpo = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         cfg["fish_url"],
         data=cuerpo,
@@ -66,11 +69,16 @@ def fish_sintetizar(texto, reference_id, velocidad, cfg):
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=cfg.get("fish_timeout", 8)) as r:
+        with urllib.request.urlopen(req, timeout=cfg.get("fish_timeout", 15)) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         detalle = e.read().decode("utf-8", "replace")[:200]
         raise RuntimeError(tr("HTTP {codigo} de Fish Audio: {detalle}", codigo=e.code, detalle=detalle)) from None
+
+
+def cfg_para_probar(cfg):
+    """Al probar una voz no hay mensaje que caduque: se puede esperar más a Fish que al leer el chat."""
+    return {**cfg, "fish_timeout": max(float(cfg.get("fish_timeout", 15)), 90)}
 
 
 def es_fish(voz):

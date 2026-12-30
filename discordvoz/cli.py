@@ -7,6 +7,7 @@ import threading
 
 from . import audio, config, tts
 from .lector import Lector
+from .tts.fish import cfg_para_probar
 from .lector.uia import buscar_lista, buscar_ventana, ultimos_hijos
 from .voces import Voces
 from .i18n import tr
@@ -42,13 +43,13 @@ def modo_dump(cfg):
 def probar_fish(cfg, ref_id):
     perfil = {"voz": f"fish:{ref_id}", "tono": "+0Hz", "velocidad": cfg["velocidad"]}
     try:
-        audio.reproducir(tts.sintetizar(None, tr("Hola, así sueno en el chat de Discord."), perfil, cfg))
+        audio.reproducir(tts.sintetizar(None, tr("Hola, así sueno en el chat de Discord."), perfil, cfg_para_probar(cfg)))
         print(tr("Listo: si se oyó bien, copia {voz} en el campo «Voz» de un usuario.", voz="fish:" + ref_id))
     except Exception as e:
         msg = str(e)
         pistas = {
             "HTTP 401": "la clave API es incorrecta o no se está leyendo",
-            "HTTP 402": "sin saldo: si tu cuenta es gratuita usa el modelo s3-pro-free (ajuste 'fish_modelo')",
+            "HTTP 402": "sin saldo: si tu cuenta es gratuita usa el modelo s2.1-pro-free (ajuste 'fish_modelo')",
             "HTTP 403": "la clave no tiene permiso para ese modelo o esa voz",
             "HTTP 404": "no existe un modelo de voz con ese ID",
             "HTTP 422": "el ID o los datos enviados tienen un formato inválido",

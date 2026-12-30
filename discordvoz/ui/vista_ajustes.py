@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from .. import audio, tts
+from ..tts.fish import cfg_para_probar
 from .constantes import MODELOS_FISH, OPCIONES_DISCORD, RE_VEL, TODOS
 from ..i18n import tr
 
@@ -90,14 +91,14 @@ class AjustesMixin:
                         command=lambda: self.entrada_fish.configure(show="" if self.var_ver.get() else "•")).grid(
             row=2, column=1, sticky="w", padx=(10, 0))
         ttk.Label(fish, text=tr("Modelo"), style="Tarjeta.TLabel").grid(row=3, column=0, sticky="w", pady=4)
-        self.var_modelo = tk.StringVar(value=self.cfg.get("fish_modelo", "s3-pro-free"))
+        self.var_modelo = tk.StringVar(value=self.cfg.get("fish_modelo", "s2.1-pro-free"))
         c_modelo = self._combo(fish, textvariable=self.var_modelo, values=MODELOS_FISH, width=16)
         c_modelo.grid(row=3, column=1, sticky="w", padx=(10, 0), pady=4)
         for w_ in (self.entrada_fish, c_modelo):
             for ev in ("<Return>", "<FocusOut>", "<<ComboboxSelected>>"):
                 w_.bind(ev, self._aplicar_fish)
         ttk.Label(fish, style="TarjetaSuave.TLabel", justify="left", wraplength=380, text=(
-            tr("Gratis: modelo s3-pro-free (puede ser lento; si tarda, ese mensaje se lee con una voz de Edge). "
+            tr("Gratis: modelo s2.1-pro-free (puede ser lento; si tarda, ese mensaje se lee con una voz de Edge). "
             "Hay un tope de texto por minuto para proteger tu saldo.")
         )).grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
@@ -127,7 +128,7 @@ class AjustesMixin:
             self.var_velg.set(self.cfg["velocidad"])
 
     def _aplicar_fish(self, _=None):
-        clave, modelo = self.var_fish.get().strip(), self.var_modelo.get().strip() or "s3-pro-free"
+        clave, modelo = self.var_fish.get().strip(), self.var_modelo.get().strip() or "s2.1-pro-free"
         if clave != self.cfg.get("fish_api_key", ""):
             self._poner("fish_api_key", clave)
         if modelo != self.cfg.get("fish_modelo"):
@@ -181,7 +182,7 @@ class AjustesMixin:
 
         def hilo():
             try:
-                audio.reproducir(tts.sintetizar(asyncio.new_event_loop(), texto, perfil, self.cfg))
+                audio.reproducir(tts.sintetizar(asyncio.new_event_loop(), texto, perfil, cfg_para_probar(self.cfg)))
             except Exception as e:
                 self.eventos.put(("error", tr("No se pudo probar el volumen: {e}", e=e)))
 

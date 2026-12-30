@@ -7,7 +7,7 @@ from tkinter import messagebox, ttk
 
 from .. import audio, tts
 from ..texto import clave_autor, nombre_hablado
-from ..tts.fish import es_fish
+from ..tts.fish import cfg_para_probar, es_fish
 from .constantes import FILTROS, RE_TONO, RE_VEL
 from ..i18n import tr
 
@@ -337,7 +337,7 @@ class VistaVocesMixin:
         def hilo():
             try:
                 loop = asyncio.new_event_loop()
-                audio.reproducir(tts.sintetizar(loop, texto, perfil, self.cfg))
+                audio.reproducir(tts.sintetizar(loop, texto, perfil, cfg_para_probar(self.cfg)))
             except Exception as e:
                 self.eventos.put(("error", tr("No se pudo probar la voz: {e}", e=e)))
 

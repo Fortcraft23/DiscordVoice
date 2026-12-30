@@ -6,6 +6,7 @@ import threading
 import time
 import types
 import unittest
+from unittest import mock
 
 from _util import Banco, cfg_base, ventana, mensaje
 
@@ -244,23 +245,25 @@ class TestRegistroEnArchivo(unittest.TestCase):
         return base
 
     def test_formato_y_cabecera(self):
-        r = RegistroSesion(self.carpeta)
-        r._inicio -= 8300  # 2 h 18 min de sesión
-        r.agregar(self.info(autor="Mario", texto="Probando\nprobando"))
-        r.agregar(self.info(autor="Dani", destino="Mario", texto="mira esto", enlaces=["ejemplo.com"]))
-        r.agregar(self.info(autor="Ana", texto=""))
-        self.assertEqual(len(list(self.carpeta.glob("*.parcial.txt"))), 1)  # se va guardando sobre la marcha
-        ruta = r.cerrar()
-        self.assertEqual(list(self.carpeta.glob("*.parcial.txt")), [])
-        texto = ruta.read_text(encoding="utf-8")
-        self.assertIn("Desde las ", texto)
-        self.assertIn("(2 h 18 min)", texto)
-        self.assertIn("Mensajes registrados: 3", texto)
-        self.assertIn("[#general] Mario: Probando / probando", texto)
-        self.assertIn("Dani (responde a Mario): mira esto [enlaces: ejemplo.com]", texto)
-        self.assertIn("Ana: (sin texto: imagen, adjunto u otro)", texto)
-        r.agregar(self.info(texto="tarde"))
-        self.assertNotIn("tarde", ruta.read_text(encoding="utf-8"))  # tras cerrar no se escribe más
+        mediodia = time.mktime((2026, 1, 15, 12, 0, 0, 0, 0, -1))  # reloj fijo: la sesión no cruza la medianoche
+        with mock.patch("time.time", return_value=mediodia):
+            r = RegistroSesion(self.carpeta)
+            r._inicio -= 8300  # 2 h 18 min de sesión
+            r.agregar(self.info(autor="Mario", texto="Probando\nprobando"))
+            r.agregar(self.info(autor="Dani", destino="Mario", texto="mira esto", enlaces=["ejemplo.com"]))
+            r.agregar(self.info(autor="Ana", texto=""))
+            self.assertEqual(len(list(self.carpeta.glob("*.parcial.txt"))), 1)  # se va guardando sobre la marcha
+            ruta = r.cerrar()
+            self.assertEqual(list(self.carpeta.glob("*.parcial.txt")), [])
+            texto = ruta.read_text(encoding="utf-8")
+            self.assertIn("Desde las ", texto)
+            self.assertIn("(2 h 18 min)", texto)
+            self.assertIn("Mensajes registrados: 3", texto)
+            self.assertIn("[#general] Mario: Probando / probando", texto)
+            self.assertIn("Dani (responde a Mario): mira esto [enlaces: ejemplo.com]", texto)
+            self.assertIn("Ana: (sin texto: imagen, adjunto u otro)", texto)
+            r.agregar(self.info(texto="tarde"))
+            self.assertNotIn("tarde", ruta.read_text(encoding="utf-8"))  # tras cerrar no se escribe más
 
     def test_sesion_interrumpida_se_conserva(self):
         r = RegistroSesion(self.carpeta)

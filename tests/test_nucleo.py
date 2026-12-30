@@ -151,9 +151,19 @@ class TestFish(unittest.TestCase):
         self.assertEqual(fish.fish_sintetizar("hola", "a" * 32, "+35%", self.cfg), b"ID3audio")
         _, _, cab, cuerpo = self.vistas[-1]
         self.assertEqual(cab["authorization"], "Bearer k123")
-        self.assertEqual(cab["model"], "s3-pro-free")
+        self.assertEqual(cab["model"], "s2.1-pro-free")
         self.assertEqual(cuerpo["reference_id"], "a" * 32)
-        self.assertEqual(cuerpo["prosody"], {"speed": 1.35, "volume": 6.0})
+        self.assertNotIn("prosody", cuerpo)  # el modelo gratuito se envía sin velocidad ni volumen
+
+    def test_modelo_de_pago_envia_velocidad_y_volumen(self):
+        self.cfg.update(volumen=200, fish_modelo="s3-pro")
+        fish.fish_sintetizar("hola", "a" * 32, "+35%", self.cfg)
+        self.assertEqual(self.vistas[-1][3]["prosody"], {"speed": 1.35, "volume": 6.0})
+
+    def test_probar_espera_mas_que_leer(self):
+        self.assertEqual(fish.cfg_para_probar({"fish_timeout": 8})["fish_timeout"], 90)
+        self.assertEqual(fish.cfg_para_probar({"fish_timeout": 120})["fish_timeout"], 120)
+        self.assertLess(config.DEFAULTS["fish_timeout"], config.DEFAULTS["segundos_caducidad"])
 
     def test_solo_la_url_oficial(self):
         fish.url_fish_valida = self.original

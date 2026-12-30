@@ -7,7 +7,7 @@ FILTROS = ("Todos", "Con voz de Fish", "Con otra voz fija", "Automáticos", "Ign
 TODOS = "(todos los canales)"
 
 
-MODELOS_FISH = ["s3-pro-free", "s3-pro", "s2.1-pro-free", "s2.1-pro", "s2-pro"]
+MODELOS_FISH = ["s2.1-pro-free", "s3-pro-free", "s3-pro", "s2.1-pro", "s2-pro"]
 
 
 OPCIONES_DISCORD = ("--force-renderer-accessibility --disable-features=CalculateNativeWinOcclusion "
